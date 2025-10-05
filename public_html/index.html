@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<!--
+To change this license header, choose License Headers in Project Properties.
+To change this template file, choose Tools | Templates
+and open the template in the editor.
+-->
+<html>
+  <head>
+    <title>Coffee Mashine - javaScript Homework</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="Teodora Bralovic" />
+    <meta name="description" content="Coffee Machine" />
+    <meta
+      name="keywords"
+      content="coffee, short espresso, long espresso, capuchino"
+    />
+    <link href="css/style.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body>
+    <div id="caffe-mashine">
+      <div id="caffe-screen" class="d-flex flex-column justify-between">
+        <p>Credit: <span id="credit"> </span>RSD</p>
+        <p id="message" class="text-center">DISPLAY MESAGE</p>
+
+        <p id="status">
+          Water: <span id="water-status"> </span> Coffe:
+          <span id="coffee-status"> </span> Milk <span id="milk-status"> </span>
+        </p>
+      </div>
+      <div></div>
+      <button
+        id="add-credit"
+        class="d-block"
+        onclick="CoffeeMachine.addCredit()"
+      >
+        Add Credit
+      </button>
+      <div class="d-flex justify-between">
+        <button id="add-water" onclick="CoffeeMachine.addWater()">
+          ADD WATER
+        </button>
+        <button id="add-coffee" onclick="CoffeeMachine.addCoffee()">
+          ADD COFFEE
+        </button>
+        <button id="add-milk" onclick="CoffeeMachine.addMilk()">
+          ADD MILK
+        </button>
+      </div>
+      <div class="d-flex justify-between">
+        <button id="short-espresso" onclick="CoffeeMachine.makeShortEspresso()">
+          Short Espreso
+        </button>
+        <button id="long-espresso" onclick="CoffeeMachine.makeLongEspresso()">
+          Long Espreso
+        </button>
+        <button id="capuchino" onclick="CoffeeMachine.makeCapuchino()">
+          Capuchino
+        </button>
+      </div>
+    </div>
+
+    <script>
+      let CoffeeMachine = {
+        water: 400,
+        coffee: 200,
+        milk: 100,
+        credit: 100,
+
+        init() {
+          this.waterStatus();
+          this.coffeeStatus();
+          this.milkStatus();
+          this.creditStatus();
+        },
+
+        // Status i dodavanje
+        waterStatus() {
+          this.setStatus("water-status", this.water);
+        },
+        addWater() {
+          this.addResource("water", 400, "waterStatus");
+        },
+        emptyWater(requiredAmount) {
+          return this.emptyResource(
+            "water",
+            requiredAmount,
+            "waterStatus",
+            "Machine is out of water",
+            "Pouring water"
+          );
+        },
+
+        coffeeStatus() {
+          this.setStatus("coffee-status", this.coffee);
+        },
+        addCoffee() {
+          this.addResource("coffee", 200, "coffeeStatus");
+        },
+        emptyCoffee(requiredAmount) {
+          return this.emptyResource(
+            "coffee",
+            requiredAmount,
+            "coffeeStatus",
+            "Machine is out of coffee",
+            "Pouring coffee"
+          );
+        },
+
+        milkStatus() {
+          this.setStatus("milk-status", this.milk);
+        },
+        addMilk() {
+          this.addResource("milk", 100, "milkStatus");
+        },
+        emptyMilk(requiredAmount) {
+          return this.emptyResource(
+            "milk",
+            requiredAmount,
+            "milkStatus",
+            "Machine is out of milk",
+            "Pouring milk"
+          );
+        },
+
+        creditStatus() {
+          this.setStatus("credit", this.credit);
+        },
+        addCredit() {
+          let input = prompt("Unesi količinu za dopunu kredita (RSD):");
+          let amount = parseInt(input);
+          if (isNaN(amount) || amount < 0) {
+            alert("Unos mora biti validan ceo broj i ne sme biti negativan.");
+            return;
+          }
+          this.credit += amount;
+          alert(`Dopunjeno sa ${amount} RSD. Trenutno ima ${this.credit} RSD.`);
+          this.creditStatus();
+        },
+        emptyCredit(requiredAmount) {
+          if (this.credit < requiredAmount) {
+            document.getElementById("message").innerText = "No enough credit";
+            return false;
+          }
+          this.credit -= requiredAmount;
+          this.creditStatus();
+          return true;
+        },
+
+        // Napitci
+        makeShortEspresso() {
+          const cost = 30;
+          const waterNeeded = 20;
+          const coffeeNeeded = 10;
+
+          if (!this.checkResource("credit", cost, this.emptyCredit)) return;
+          if (!this.checkResource("water", waterNeeded, this.emptyWater))
+            return;
+          if (!this.checkResource("coffee", coffeeNeeded, this.emptyCoffee))
+            return;
+
+          document.getElementById("message").innerText =
+            "Preparing short espresso";
+
+          this.emptyCredit(cost);
+
+          setTimeout(this.emptyWater.bind(this), 1000, waterNeeded);
+          setTimeout(this.emptyCoffee.bind(this), 2000, coffeeNeeded);
+          setTimeout(() => {
+            document.getElementById("message").innerText =
+              "Short espresso finished";
+          }, 3000);
+        },
+
+        makeLongEspresso() {
+          const cost = 40;
+          const waterNeeded = 40;
+          const coffeeNeeded = 10;
+
+          if (!this.checkResource("credit", cost, this.emptyCredit)) return;
+          if (!this.checkResource("water", waterNeeded, this.emptyWater))
+            return;
+          if (!this.checkResource("coffee", coffeeNeeded, this.emptyCoffee))
+            return;
+
+          document.getElementById("message").innerText =
+            "Preparing long espresso";
+
+          this.emptyCredit(cost);
+
+          setTimeout(this.emptyWater.bind(this), 1000, waterNeeded);
+          setTimeout(this.emptyCoffee.bind(this), 2000, coffeeNeeded);
+          setTimeout(() => {
+            document.getElementById("message").innerText =
+              "Long espresso finished";
+          }, 3000);
+        },
+
+        makeCapuchino() {
+          const cost = 50;
+          const waterNeeded = 20;
+          const coffeeNeeded = 10;
+          const milkNeeded = 10;
+
+          if (!this.checkResource("credit", cost, this.emptyCredit)) return;
+          if (!this.checkResource("water", waterNeeded, this.emptyWater))
+            return;
+          if (!this.checkResource("coffee", coffeeNeeded, this.emptyCoffee))
+            return;
+          if (!this.checkResource("milk", milkNeeded, this.emptyMilk)) return;
+
+          document.getElementById("message").innerText = "Preparing capuchino";
+
+          this.emptyCredit(cost);
+
+          setTimeout(this.emptyWater.bind(this), 1000, waterNeeded);
+          setTimeout(this.emptyCoffee.bind(this), 2000, coffeeNeeded);
+          setTimeout(this.emptyMilk.bind(this), 3000, milkNeeded);
+          setTimeout(() => {
+            document.getElementById("message").innerText = "Capuchino finished";
+          }, 4000);
+        },
+
+        // === Pomoćne funkcije ===
+
+        setStatus(elementID, value) {
+          document.getElementById(elementID).innerText = value;
+        },
+
+        addResource(resourceName, maxValue, statusMethodName) {
+          let input = prompt(`Unesi količinu za dopunu ${resourceName}:`);
+          let amount = parseInt(input);
+          if (isNaN(amount) || amount < 0) {
+            alert("Unos mora biti validan ceo broj i ne sme biti negativan.");
+            return;
+          }
+
+          this[resourceName] += amount;
+
+          if (this[resourceName] > maxValue) {
+            this[resourceName] = maxValue;
+            alert(
+              `Aparat je sada pun. Maksimum za ${resourceName} je ${maxValue}.`
+            );
+          } else {
+            alert(
+              `Dopunjeno sa ${amount} ${resourceName}. Trenutno ima ${this[resourceName]}.`
+            );
+          }
+
+          this[statusMethodName]();
+        },
+
+        emptyResource(
+          resourceName,
+          requiredAmount,
+          statusMethodName,
+          outOfMessage,
+          pouringMessage
+        ) {
+          if (this[resourceName] < requiredAmount) {
+            document.getElementById("message").innerText = outOfMessage;
+            return false;
+          }
+          this[resourceName] -= requiredAmount;
+          this[statusMethodName]();
+          document.getElementById("message").innerText = pouringMessage;
+          return true;
+        },
+        checkResource(resourceName, requiredAmount, emptyMethod) {
+          if (this[resourceName] < requiredAmount) {
+            emptyMethod.call(this, requiredAmount);
+            return false;
+          }
+          return true;
+        },
+      };
+
+      window.onload = function () {
+        CoffeeMachine.init();
+      };
+    </script>
+  </body>
+</html>
